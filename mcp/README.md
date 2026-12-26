@@ -231,4 +231,4 @@ maupun status HTTP error (401/403/404/409/422/429/5xx) dipetakan menjadi hasil t
 
 ## Lisensi
 
-MIT © EnPii Studio
+MIT © PT ENPII DIGITAL STUDIO (EnPii Studio)
