@@ -113,6 +113,23 @@ jobs:
             $COMPOSE exec -T app php artisan migrate --force
             $COMPOSE restart worker
 
+            $COMPOSE run --rm --no-deps --entrypoint nginx nginx -t
+            $COMPOSE up -d --no-deps --force-recreate nginx
+
+            health_ok=0
+            for attempt in $(seq 1 20); do
+              if $COMPOSE exec -T nginx wget -q -O /dev/null -T 10 http://127.0.0.1/api/v1/docs; then
+                health_ok=1
+                break
+              fi
+              sleep 3
+            done
+            if [ "$health_ok" -ne 1 ]; then
+              echo "::error::API health gate failed: /api/v1/docs did not return 200"
+              $COMPOSE logs --tail=50 nginx app || true
+              exit 1
+            fi
+
             # Health gate: every prod container must be `Up`. Use
             # compose ps (not `docker ps`) so service names match what
             # we expect (e.g. `enstorage-prod-redis`, not bare `redis`).
